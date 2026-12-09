@@ -17,7 +17,7 @@ import https from "node:https";
 
 const host = "www.awwwards.com";
 
-console.log("=== AWWWARDS CONNECTION TEST ===");
+console.log("=== AWWWARDS DIRECT IP CONNECTION TEST ===");
 
 try {
   const addresses = await dns.lookup(host, { all: true });
@@ -25,20 +25,29 @@ try {
   console.log("DNS SUCCESS:", JSON.stringify(addresses));
 
   for (const address of addresses) {
-    console.log(`=== TESTING IPv${address.family}: ${address.address} ===`);
+    console.log(
+      `=== TESTING IPv${address.family}: ${address.address} ===`
+    );
 
     await new Promise((resolve) => {
       const req = https.request({
-        hostname: host,
+        hostname: address.address,
+        servername: host,
+        port: 443,
         path: "/",
         method: "GET",
+        headers: {
+          Host: host
+        },
         timeout: 15000,
-        agent: false,
-        lookup: (_hostname, options, callback) => {
-          callback(null, address.address, address.family);
-        }
+        agent: false
       }, (res) => {
-        console.log(`HTTPS SUCCESS IPv${address.family}:`, res.statusCode);
+        console.log(
+          `HTTPS SUCCESS IPv${address.family}:`,
+          res.statusCode
+        );
+
+        console.log("CONNECTED IP:", address.address);
         res.resume();
         resolve();
       });
@@ -49,6 +58,8 @@ try {
           error.code,
           error.message
         );
+
+        console.error("TARGET IP:", address.address);
         resolve();
       });
 
@@ -64,7 +75,7 @@ try {
   console.error("DNS FAILED:", error.code, error.message);
 }
 
-console.log("=== END AWWWARDS CONNECTION TEST ===");
+console.log("=== END AWWWARDS DIRECT IP TEST ===");
 EOF
 
 EXPOSE 10000
