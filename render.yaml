@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: awwwards-mcp-bridge
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: MCP_API_KEY
+        generateValue: true
